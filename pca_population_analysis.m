@@ -385,22 +385,22 @@ clf; set(gcf, 'Name', 'Scree Plot', 'Position', [80 600 700 400]);
 yyaxis left;
 bar(1:nComp, eigenvalues(1:nComp), 0.5, ...
     'FaceColor', [0.2 0.5 0.8], 'EdgeColor', 'none');
-ylabel('Eigenvalue', 'FontSize', 12);
+ylabel('Eigenvalue', 'FontSize', 16);
 ylim([0, max(eigenvalues)*1.35]);
 
 yyaxis right;
 plot(1:nComp, cumVar(1:nComp), '-o', 'Color', [0.85 0.33 0.10], ...
     'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', [0.85 0.33 0.10]);
 yline(95, '--k', 'LineWidth', 1.2);
-ylabel('Cumulative Variance Explained (%)', 'FontSize', 12);
+ylabel('Cumulative Variance Explained (%)', 'FontSize', 16);
 ylim([0, 108]);
 
-xlabel('Principal Component', 'FontSize', 12);
-title('Scree Plot', 'FontSize', 14, 'FontWeight', 'bold');
+xlabel('Principal Component', 'FontSize', 16);
+title('Scree Plot', 'FontSize', 16, 'FontWeight', 'bold');
 xticks(1:nComp);
 xticklabels(arrayfun(@(k) sprintf('PC%d',k), 1:nComp, 'UniformOutput', false));
 legend({'Eigenvalue', 'Cum. Var. Expl.', '95% threshold'}, ...
-    'Location', 'east', 'FontSize', 10);
+    'Location', 'east', 'FontSize', 12);
 grid on; box on;
 
 % -- Figure 2: Score plot PC1 vs PC2 with confidence ellipses -------------
@@ -418,13 +418,27 @@ for g = 1:K
         'MarkerSize', 14, 'MarkerFaceColor', plotColors(g,:));
 end
 
-xlabel(sprintf('PC1 (%.1f%% var. expl.)', varExplained(1)), 'FontSize', 13);
-ylabel(sprintf('PC2 (%.1f%% var. expl.)', varExplained(2)), 'FontSize', 13);
-title('PCA Score Plot', 'FontSize', 14, 'FontWeight', 'bold');
-legend(hScatter, opts.popNames, 'Location', 'best', 'FontSize', 11);
-xline(0, '--k', 'Alpha', 0.3);
-yline(0, '--k', 'Alpha', 0.3);
-grid on; box on;
+xlabel(sprintf('PC1 (%.1f%% variance explained)', varExplained(1)), 'FontSize', 22);
+ylabel(sprintf('PC2 (%.1f%% variance explained)', varExplained(2)), 'FontSize', 22);
+title('Pig & Human Native PCA Score Plot', 'FontSize', 22, 'FontWeight', 'bold');
+% Add reference lines before creating the legend
+hx = xline(0, '--k', 'Alpha', 0.3);
+hy = yline(0, '--k', 'Alpha', 0.3);
+
+% Explicitly exclude reference lines from the legend
+hx.HandleVisibility = 'off';
+hy.HandleVisibility = 'off';
+
+% Include only the scatter groups
+hLeg = legend(hScatter, opts.popNames, ...
+    'Location', 'best', ...
+    'FontSize', 18);
+
+% Prevent additional objects from being added automatically
+hLeg.AutoUpdate = 'off';
+
+grid on;
+box on;
 
 % -- Figure 3: Biplot (scores + loading arrows) ---------------------------
 figure(figN); figN = figN + 1;
@@ -446,14 +460,21 @@ for j = 1:p
     dy = V(j,2) * arrowScale(2);
     quiver(0, 0, dx, dy, 0, 'k', 'LineWidth', 1.6, ...
         'MaxHeadSize', 0.6, 'AutoScale', 'off');
-    text(dx*1.13, dy*1.13, opts.featureNames{j}, 'FontSize', 10, ...
+    if strcmp(opts.featureNames{j}, 'InsolubleCollagen')
+    yOffset = 0.05;
+elseif strcmp(opts.featureNames{j}, 'SolubleCollagen')
+    yOffset = -0.05;
+else
+    yOffset = 0;
+end
+    text(dx*1.13, dy*1.13 +  yOffset , opts.featureNames{j}, 'FontSize', 15, ...
         'HorizontalAlignment', 'center', 'FontWeight', 'bold');
 end
 
-xlabel('PC1', 'FontSize', 13);
-ylabel('PC2', 'FontSize', 13);
-title('Biplot: Scores and Loading Vectors', 'FontSize', 14, 'FontWeight', 'bold');
-legend(opts.popNames, 'Location', 'best', 'FontSize', 11);
+xlabel('PC1', 'FontSize', 16);
+ylabel('PC2', 'FontSize', 16);
+title('Biplot: Scores and Loading Vectors', 'FontSize', 16, 'FontWeight', 'bold');
+legend(opts.popNames, 'Location', 'best', 'FontSize', 12);
 xline(0, '--k', 'Alpha', 0.3);
 yline(0, '--k', 'Alpha', 0.3);
 grid on; box on;
@@ -472,9 +493,9 @@ xticks(1:nComp);
 xticklabels(arrayfun(@(k) sprintf('PC%d', k), 1:nComp, 'UniformOutput', false));
 yticks(1:p);
 yticklabels(opts.featureNames);
-xlabel('Principal Component', 'FontSize', 12);
+xlabel('Principal Component', 'FontSize', 16);
 title('Loading Heatmap (feature contributions to each PC)', ...
-    'FontSize', 13, 'FontWeight', 'bold');
+    'FontSize', 16, 'FontWeight', 'bold');
 
 % Annotate each cell with loading value
 for jj = 1:p
@@ -497,18 +518,18 @@ clf; set(gcf, 'Name', 'Reconstruction Error', 'Position', [80 400 650 380]);
 yyaxis left;
 plot(mVec, frobErrors, '-o', 'Color', [0.2 0.5 0.8], ...
     'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', [0.2 0.5 0.8]);
-ylabel('Frobenius Error^2', 'FontSize', 12);
+ylabel('Frobenius Error^2', 'FontSize', 16);
 
 yyaxis right;
 plot(mVec, lostVar, '-s', 'Color', [0.85 0.33 0.10], ...
     'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', [0.85 0.33 0.10]);
-ylabel('Variance Lost (%)', 'FontSize', 12);
+ylabel('Variance Lost (%)', 'FontSize', 16);
 
-xlabel('Retained Components (m)', 'FontSize', 12);
+xlabel('Retained Components (m)', 'FontSize', 16);
 title('PCA Reconstruction Error vs. Retained Components', ...
-    'FontSize', 13, 'FontWeight', 'bold');
+    'FontSize', 16, 'FontWeight', 'bold');
 xticks(mVec);
-legend({'Frobenius error^2', 'Var. lost (%)'}, 'Location', 'northeast', 'FontSize', 10);
+legend({'Frobenius error^2', 'Var. lost (%)'}, 'Location', 'northeast', 'FontSize', 12);
 grid on; box on;
 
 end   % end of main function
